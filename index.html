@@ -4,6 +4,7 @@
 <meta name="claude:search" content="A phone app for memorizing a set number of TOCFL Mandarin words each day, from Novice 1 to B1. You review due words, learn new ones in sets of five with quizzes, then take a final check. It looks like a red and white Chinese character practice sheet. Also known as a vocabulary trainer, flashcards or spaced repetition app.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<link rel="icon" type="image/png" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-180.png"><link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-title" content="Daily Words"><meta name="theme-color" content="#c5281c">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=LXGW+WenKai+TC:wght@400;700&display=swap">
 <style>
@@ -61,6 +62,8 @@ nav button[aria-current=page]{color:var(--hot);font-weight:800;box-shadow:inset 
 .side .ex{font-size:20px;border-radius:10px;padding:10px 14px}.side .row{justify-content:center}
 .lab{position:absolute;z-index:2;top:18px;padding:6px 16px;border:3px solid;border-radius:10px;font-weight:800;font-size:22px;opacity:0;pointer-events:none;background:var(--bg)}
 .lab.y{left:18px;color:var(--ok);transform:rotate(-8deg)}.lab.n{right:18px;color:var(--hot);transform:rotate(8deg)}
+.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none;vertical-align:-5px}
+button .ic{margin-inline-end:7px}nav button .ic{display:block;margin:0 auto 2px;width:24px;height:24px}nav button{font-size:14px;line-height:1.2;padding:8px 4px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding-top:12px}.two button{min-height:58px;font-weight:800;font-size:17px}.two small{display:block;font-weight:400;font-size:14px}.two .y{background:var(--okbg);color:var(--ok)}
 .g3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.g3 button{padding:10px 4px}.g3 small{display:block;font-weight:400}
 .w1{display:grid;grid-template-columns:auto 1fr auto;gap:2px 14px;align-items:center;width:100%;text-align:start;background:none;border-radius:0;border-bottom:1px solid var(--line);padding:12px 0;font-weight:400}
@@ -73,7 +76,7 @@ dialog{border:0;padding:20px;background:var(--bg);color:var(--ink);width:min(520
 #toast button{background:none;color:inherit;text-decoration:underline;padding:0 4px}
 </style>
 <main id="app"><div class="top"><div class="in"><h1>Loading today's words</h1></div></div></main>
-<nav id="nav"><div class="in"><button data-a="tab" data-v="today">Today</button><button data-a="tab" data-v="words">Words</button><button data-a="tab" data-v="settings">Settings</button></div></nav>
+<nav id="nav"><div class="in"><button data-a="tab" data-v="today"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M12 4v16M4 12h16"/></svg>Today</button><button data-a="tab" data-v="words"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 3.5 5v13.5c3.500-.5 6.500 0 8.500 1.500 2-1.500 5-2 8.500-1.500V5C17 4.500 14 5 12 6.500zM12 6.500V20"/></svg>Words</button><button data-a="tab" data-v="settings"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.500"/><circle cx="8" cy="17" r="2.500"/></svg>Settings</button></div></nav>
 <dialog id="dlg" aria-label="Word details"></dialog>
 <div id="toast" role="status" hidden></div>
 <script src="words.js"></script>
@@ -136,10 +139,11 @@ async function say(k){
 }
 
 /* ---------- pieces ---------- */
+const IC={sound:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/></svg>',again:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12a7 7 0 1 0 2.300-5.200L4.500 9.500M4.500 4.500v5h5"/></svg>',yes:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>',close:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'};
 const reading=w=>S.read==='zhuyin'?w.b:S.read==='both'?w.p+'  '+w.b:w.p;
 const size=(z,m)=>Math.round(m/Math.max(2,[...z].length)*1.0);
 const hz=(w,m=230)=>`<div class="hz" lang="zh-TW" style="font-size:${Math.min(104,size(w.z,m))}px">${esc(w.z)}</div>`;
-const play=(w,k='w')=>`<button data-a="say" data-v="${w.id+k}">${k==='w'?'Play sound':'Play sentence'}</button>`;
+const play=(w,k='w')=>`<button data-a="say" data-v="${w.id+k}" aria-label="${k==='w'?'Play word':'Play sentence'}">${IC.sound}${k==='w'?'Word':'Sentence'}</button>`;
 const face=w=>`<div class="big plain">${hz(w)}<div class="pin">${esc(reading(w))}</div><div class="mean">${esc(w.m)}</div>${w.a?`<div class="soft">Also written <span class="hz" lang="zh-TW">${esc(w.a)}</span></div>`:''}</div>${w.e?`<div class="ex hz" lang="zh-TW">${esc(w.e)}</div>`:''}<div class="row">${play(w)}${w.e?play(w,'s'):''}</div>`;
 let leaving=false,tab='today',flipped=false,fb=null,opts=null,optKey='',end=null,timer=0,arm=false,shown=60;
 const F={q:'',l:'',s:''};
@@ -199,7 +203,7 @@ function vStudy(){
     <div class="side f" ${flipped?'inert':''}>${hz(w,280)}<p class="hint">Tap to flip</p></div>
     <div class="side b" ${flipped?'':'inert'}>${hz(w,170)}<div class="pin">${esc(reading(w))}</div><div class="mean">${esc(w.m)}</div>${w.a?`<div class="soft">Also written <span class="hz" lang="zh-TW">${esc(w.a)}</span></div>`:''}${w.e?`<div class="ex hz" lang="zh-TW">${esc(w.e)}</div>`:''}<div class="row">${play(w)}${w.e?play(w,'s'):''}</div></div>
     </div><span class="lab y">Got it</span><span class="lab n">Again</span></div></div>
-    <div class="two"><button data-a="swipe" data-v="0">Again<small>${no}</small></button><button class="y" data-a="swipe" data-v="1">Got it<small>${yes}</small></button></div>`;
+    <div class="two"><button data-a="swipe" data-v="0">${IC.again}Again<small>${no}</small></button><button class="y" data-a="swipe" data-v="1">${IC.yes}Got it<small>${yes}</small></button></div>`;
   if(it.t==='card')b=`<p class="soft">New word</p>${deck('swipe right','swipe left')}<button class="txt" data-a="know">I already know this word</button>`;
   else if(it.t==='rev'){const g=S.w[w.id],st=g?g.s:0,dd=n=>n===1?'tomorrow':n+' days';
     b=`<p class="soft">Say the sound and meaning, then flip to check</p>${deck(it.again?'done for today':'see it in '+(st>=4?30:GAPS[st+1])+' days','swipe left')}${it.again?'':`<button class="txt" data-a="rate" data-v="1">It was hard, show it again ${dd(GAPS[st])==='tomorrow'?'tomorrow':'in '+dd(GAPS[st])}</button>`}`}
@@ -208,7 +212,7 @@ function vStudy(){
     b=`<p class="soft">${zh?'Which word means this?':'What does this mean?'}</p><div class="big${zh?' plain':''}">${zh?`<h2 style="font-size:26px">${esc(w.m)}</h2>`:hz(w,280)}${fb?`<div class="pin">${zh?'<span class="hz" lang="zh-TW">'+esc(w.z)+'</span> ':''}${esc(reading(w))}</div>`:''}</div>
     <div class="opts${zh?' zh':''}">${opts.map(i=>`<button data-a="ans" data-v="${i}" ${zh?'lang="zh-TW"':''} ${fb?'disabled':''} class="${fb?(i===w.id?'r':i===fb.pick?'w':''):''}">${esc(zh?BY[i].z:BY[i].m)}</button>`).join('')}</div>
     <div role="status">${fb?(fb.ok?'<p style="color:var(--ok);font-weight:800">Correct</p>':`<div class="col"><p><b>Not quite.</b> You picked <span class="hz" lang="zh-TW">${esc(BY[fb.pick].z)}</span>, ${esc(BY[fb.pick].m)}. This one will come back.</p><button class="go" id="cont" data-a="cont">Continue</button></div>`):''}</div>`}
-  app.innerHTML=`<div class="in"><div class="bar"><button data-a="quit" aria-label="Save and leave">Leave</button><div role="progressbar" aria-valuenow="${done}" aria-valuemax="${s?s.q.length:1}"><i style="width:${done/(s?s.q.length:1)*100}%"></i></div><span>${s?s.q.length-done:0} left</span></div><div class="col">${b}</div></div>`;
+  app.innerHTML=`<div class="in"><div class="bar"><button data-a="quit" aria-label="Save and leave">${IC.close}Leave</button><div role="progressbar" aria-valuenow="${done}" aria-valuemax="${s?s.q.length:1}"><i style="width:${done/(s?s.q.length:1)*100}%"></i></div><span>${s?s.q.length-done:0} left</span></div><div class="col">${b}</div></div>`;
 }
 function vEnd(){
   const p=plan(),st=nextStep(p),e=end,L=p.l,first=e.n-new Set(e.miss).size,pc=Math.round(first/e.n*100);
@@ -237,7 +241,7 @@ function vSettings(){
   app.innerHTML=`<div class="top"><div class="in"><h1>Settings</h1></div></div><div class="in">
   <section class="set col"><h2>New words per day</h2><div class="pick">${[10,15,25].map(n=>pk('goal',n,n,S.goal===n)).join('')}</div><label>Another number, 5 to 60<input id="goal" type="number" inputmode="numeric" min="5" max="60" value="${cu?S.goal:''}" placeholder="For example 20"></label></section>
   <section class="set col"><h2>Reading</h2><div class="pick">${pk('read','pinyin','Pinyin',S.read==='pinyin')}${pk('read','zhuyin','Zhuyin',S.read==='zhuyin')}${pk('read','both','Both',S.read==='both')}</div></section>
-  <section class="set col"><h2>Sound</h2><div class="pick">${pk('auto','1','Play new words',S.auto)}${pk('auto','','Only when tapped',!S.auto)}</div><div class="row"><button data-a="say" data-v="L0-1002s">Test the sound</button></div><p class="soft">Words use recordings from <a href="https://github.com/hugolpz/audio-cmn">Audio-CMN</a> by Chen Wang and Yue Tan (CC BY-SA 4.0), trimmed and evened out in volume. Sentences and the remaining words use a computer voice set to Taiwan pronunciation.</p></section>
+  <section class="set col"><h2>Sound</h2><div class="pick">${pk('auto','1','Play new words',S.auto)}${pk('auto','','Only when tapped',!S.auto)}</div><div class="row"><button data-a="say" data-v="L0-1002s">${IC.sound}Test the sound</button></div><p class="soft">Words use recordings from <a href="https://github.com/hugolpz/audio-cmn">Audio-CMN</a> by Chen Wang and Yue Tan (CC BY-SA 4.0), trimmed and evened out in volume. Sentences and the remaining words use a computer voice set to Taiwan pronunciation.</p></section>
   <section class="set col"><h2>Backup</h2><p class="soft">Progress is saved only in this browser. Copy a backup now and then, and paste it into your notes.</p><button data-a="copy">Copy my backup</button><label>Restore from a backup<textarea id="bk" rows="3" placeholder="Paste your backup here"></textarea></label><button data-a="restore">Restore this backup</button></section>
   <section class="set col" style="border:0"><h2>Start over</h2><button data-a="reset">${arm?'Tap again to erase everything':'Erase all progress'}</button></section></div>`}
 
